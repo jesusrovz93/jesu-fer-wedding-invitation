@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Meta base -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Panel administrativo para revisar y exportar las confirmaciones RSVP de Jesu y Fer."
+    />
+    <title>Admin RSVP | Jesu & Fer</title>
+    <link
+      rel="preload"
+      href="/fonts/open-sans-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/parisienne-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-italic-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+  </head>
+  <body>
+    <!-- Shell del panel -->
+    <div class="admin-app">
+      <!-- Encabezado -->
+      <header class="admin-hero">
+        <p class="admin-hero__eyebrow">Panel privado</p>
+        <h1>Jesu & Fer</h1>
+        <p class="admin-hero__copy">
+          Revisa las respuestas del RSVP, confirma el estado de cada invitado y descarga un archivo compatible con Excel.
+        </p>
+      </header>
+
+      <!-- Acciones principales -->
+      <main class="admin-shell">
+        <section class="admin-card admin-card--actions" aria-labelledby="admin-access-title">
+          <header class="admin-card__header">
+            <div>
+              <p class="admin-card__eyebrow">Acceso</p>
+              <h2 id="admin-access-title">Ingreso del administrador</h2>
+            </div>
+            <p class="admin-card__copy" id="auth-status">
+              Inicia sesion con el correo autorizado para consultar las respuestas.
+            </p>
+          </header>
+
+          <div class="admin-toolbar">
+            <button type="button" class="admin-button admin-button--primary" id="login-button">
+              Ingresar con Google
+            </button>
+            <button type="button" class="admin-button" id="logout-button" hidden>
+              Cerrar sesion
+            </button>
+            <button type="button" class="admin-button" id="refresh-button" hidden>
+              Actualizar respuestas
+            </button>
+            <button type="button" class="admin-button" id="export-button" hidden>
+              Descargar CSV
+            </button>
+          </div>
+        </section>
+
+        <!-- Resumen -->
+        <section class="admin-card" aria-labelledby="admin-summary-title">
+          <header class="admin-card__header">
+            <div>
+              <p class="admin-card__eyebrow">Resumen</p>
+              <h2 id="admin-summary-title">Estado de confirmaciones</h2>
+            </div>
+            <p class="admin-card__copy" id="summary-text">
+              Aun no hay datos cargados en esta sesion.
+            </p>
+          </header>
+
+          <div class="admin-metrics" id="metrics-grid">
+            <article>
+              <span>Total</span>
+              <strong id="metric-total">0</strong>
+            </article>
+            <article>
+              <span>Asisten</span>
+              <strong id="metric-yes">0</strong>
+            </article>
+            <article>
+              <span>No asisten</span>
+              <strong id="metric-no">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <!-- Tabla -->
+        <section class="admin-card" aria-labelledby="admin-table-title">
+          <header class="admin-card__header">
+            <div>
+              <p class="admin-card__eyebrow">Invitados</p>
+              <h2 id="admin-table-title">Listado de RSVP</h2>
+            </div>
+            <p class="admin-card__copy" id="table-status">
+              Inicia sesion para consultar la base de invitados.
+            </p>
+          </header>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Asistencia</th>
+                  <th>Plato</th>
+                  <th>Bebida</th>
+                  <th>Notas</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="guests-tbody">
+                <tr>
+                  <td colspan="6" class="admin-table__empty">
+                    No hay respuestas visibles por ahora.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/admin.js"></script>
+  </body>
+</html>

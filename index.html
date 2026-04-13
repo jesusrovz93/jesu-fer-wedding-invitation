@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Meta base -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <meta
+      name="description"
+      content="Invitacion digital moderna para la boda de Jesu y Fer con recorrido editorial, agenda, cuenta regresiva y RSVP."
+    />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#111111" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content="Jesu & Fer | Invitacion de boda" />
+    <meta property="og:description" content="Invitacion digital Jesu y Fer." />
+    <meta property="og:url" content="" />
+    <meta property="og:image" content="/img/photos/cover1%200.jpg" />
+    <meta property="og:site_name" content="Jesu & Fer Wedding Invitation" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Jesu & Fer | Invitacion de boda" />
+    <meta name="twitter:description" content="Invitacion boda de Jesu y Fer." />
+    <meta name="twitter:image" content="/img/photos/cover1%200.jpg" />
+
+    <!-- Canonical y assets -->
+    <link rel="canonical" data-dynamic-canonical />
+    <link
+      rel="preload"
+      href="/fonts/open-sans-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/parisienne-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-italic-400.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+
+    <!-- Structured data -->
+    <script id="structured-data" type="application/ld+json"></script>
+    <title>Jesu & Fer | Invitacion de boda</title>
+  </head>
+
+  <body>
+    <!-- App shell -->
+    <div
+      id="app"
+      class="invitation-app"
+      :class="{ 'has-intro': introVisible }"
+      x-data="weddingInvitation"
+      x-init="init()"
+      x-on:beforeunload.window="destroy()"
+    >
+      <audio
+        x-ref="audio"
+        :src="content.music.url"
+        loop
+        preload="auto"
+        @play="playingMusic = true"
+        @pause="playingMusic = false"
+      ></audio>
+
+      <!-- Intro / sobre -->
+      <div
+        class="intro-overlay"
+        x-show="introVisible"
+        :class="{ 'is-activating': introBusy }"
+        x-cloak
+        x-ref="introOverlay"
+      >
+        <!-- Fondo visual de la apertura -->
+        <div class="intro-overlay__backdrop" aria-hidden="true">
+          <img
+            src="/portrail/hero-optimized.jpg"
+            alt=""
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <!-- Velo, destellos y vignette del intro -->
+        <div class="intro-overlay__veil" aria-hidden="true"></div>
+        <template x-for="sparkle in introSparkles" :key="sparkle.id">
+          <span
+            class="intro-overlay__sparkle"
+            aria-hidden="true"
+            :style="`top:${sparkle.top};left:${sparkle.left};width:${sparkle.size}px;height:${sparkle.size}px;animation-duration:${sparkle.duration}s;animation-delay:${sparkle.delay}s;`"
+          ></span>
+        </template>
+        <div class="intro-overlay__vignette" aria-hidden="true"></div>
+
+        <div class="intro-overlay__content">
+          <div class="intro-envelope" x-ref="introEnvelope">
+            <div
+              class="intro-envelope__shadow intro-envelope__shadow--main"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="intro-envelope__shadow intro-envelope__shadow--soft"
+              aria-hidden="true"
+            ></div>
+
+            <div class="intro-envelope__body">
+              <div class="intro-envelope__base" aria-hidden="true"></div>
+              <div class="intro-envelope__crosshatch" aria-hidden="true"></div>
+              <div
+                class="intro-envelope__glow"
+                aria-hidden="true"
+                x-ref="introGlow"
+              ></div>
+
+              <div class="intro-envelope__title" aria-hidden="true">
+                <p x-text="content.intro.envelopeTitle">
+                  Esta invitación es para ti
+                </p>
+                <div></div>
+              </div>
+
+              <div
+                class="intro-envelope__panel intro-envelope__panel--left"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__panel intro-envelope__panel--right"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__panel intro-envelope__panel--bottom"
+                aria-hidden="true"
+              ></div>
+              <div class="intro-envelope__sheen" aria-hidden="true"></div>
+              <span
+                class="intro-envelope__sparkles"
+                aria-hidden="true"
+                x-ref="introSparkles"
+              >
+                <template x-for="sparkle in envelopeSparkles" :key="sparkle.id">
+                  <span
+                    :class="`intro-envelope__seal-sparkle intro-envelope__seal-sparkle--${sparkle.kind} intro-envelope__seal-sparkle--${sparkle.tone}`"
+                    :style="`top:${sparkle.top};left:${sparkle.left};--seal-sparkle-size:${sparkle.size}px;--seal-sparkle-rotation:${sparkle.rotation}deg;`"
+                    :data-delay="sparkle.delay"
+                    :data-duration="sparkle.duration"
+                    :data-alpha="sparkle.alpha"
+                    :data-drift-x="sparkle.driftX"
+                    :data-drift-y="sparkle.driftY"
+                    :data-twirl="sparkle.twirl"
+                  ></span>
+                </template>
+              </span>
+
+              <svg
+                class="intro-envelope__creases"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <line x1="0" y1="0" x2="50" y2="50"></line>
+                <line x1="100" y1="0" x2="50" y2="50"></line>
+                <line x1="0" y1="100" x2="50" y2="50"></line>
+                <line x1="100" y1="100" x2="50" y2="50"></line>
+                <line x1="1" y1="1.5" x2="51" y2="51.5"></line>
+                <line x1="99" y1="1.5" x2="49" y2="51.5"></line>
+              </svg>
+
+              <div
+                class="intro-envelope__flap"
+                aria-hidden="true"
+                x-ref="introFlap"
+              >
+                <div class="intro-envelope__flap-pattern"></div>
+                <div class="intro-envelope__flap-shadow"></div>
+              </div>
+
+              <div
+                class="intro-envelope__crease-shadow"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__crease-highlight"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__border intro-envelope__border--stroke"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__border intro-envelope__border--inner"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__border intro-envelope__border--light"
+                aria-hidden="true"
+              ></div>
+              <div
+                class="intro-envelope__border intro-envelope__border--depth"
+                aria-hidden="true"
+              ></div>
+
+              <button
+                type="button"
+                class="intro-envelope__seal-button"
+                @click="openInvitation()"
+                :disabled="introBusy"
+                x-ref="introSeal"
+                aria-label="Abrir invitacion"
+              >
+                <span class="intro-envelope__trail" aria-hidden="true">
+                  <template
+                    x-for="particle in sealTrailParticles"
+                    :key="particle.id"
+                  >
+                    <span
+                      class="intro-envelope__trail-particle"
+                      :style="`--seal-trail-size:${particle.size}px;--seal-trail-angle:${particle.angle}deg;`"
+                      :data-delay="particle.delay"
+                      :data-duration="particle.duration"
+                      :data-alpha="particle.alpha"
+                      :data-end-x="particle.endX"
+                      :data-end-y="particle.endY"
+                      :data-rotate="particle.rotate"
+                    ></span>
+                  </template>
+                </span>
+                <img
+                  class="intro-envelope__seal"
+                  src="/portrail/seal.png"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </button>
+
+              <p class="intro-envelope__hint">
+                <span x-text="content.intro.envelopeHint"
+                  >Toca el sello para más detalles.</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="intro-overlay__flash"
+          aria-hidden="true"
+          x-ref="introFlash"
+        ></div>
+      </div>
+
+      <!-- Navegacion principal -->
+      <nav
+        class="top-navbar"
+        :class="{ 'is-open': mobileNavOpen, 'is-ready': introComplete, 'is-scrolled': navScrolled }"
+        aria-label="Navegacion principal de la invitacion"
+        @keydown.escape.window="mobileNavOpen = false"
+      >
+        <button
+          type="button"
+          class="top-navbar__toggle"
+          aria-label="Abrir o cerrar menu de navegacion"
+          aria-controls="top-navbar-links"
+          :aria-expanded="mobileNavOpen.toString()"
+          @click="mobileNavOpen = !mobileNavOpen"
+        >
+          <span></span>
+          <span></span>
+        </button>
+
+        <div class="top-navbar__links top-navbar__links--left" role="list">
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'galeria' }"
+            href="#galeria"
+            >Galeria</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'itinerario' }"
+            href="#itinerario"
+            >Itinerario</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'countdown' }"
+            href="#countdown"
+            >Conteo Regresivo</a
+          >
+        </div>
+
+        <a
+          class="top-navbar__brand"
+          href="#inicio"
+          aria-label="Ir al inicio de la invitacion"
+          @click.prevent="goToSection('#inicio')"
+        >
+          <span class="top-navbar__names">Jesu & Fer</span>
+        </a>
+
+        <div class="top-navbar__links top-navbar__links--right" role="list">
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'vestimenta' }"
+            href="#vestimenta"
+            >Dress Code</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'agenda' }"
+            href="#agenda"
+            >Lugar</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'rsvp' }"
+            href="#rsvp"
+            >RSVP</a
+          >
+        </div>
+
+        <div class="top-navbar__spacer" aria-hidden="true"></div>
+
+        <div
+          class="top-navbar__links top-navbar__links--mobile"
+          id="top-navbar-links"
+          role="list"
+          x-cloak
+        >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'inicio' }"
+            href="#inicio"
+            @click="mobileNavOpen = false"
+            >Inicio</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'galeria' }"
+            href="#galeria"
+            @click="mobileNavOpen = false"
+            >Galeria</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'itinerario' }"
+            href="#itinerario"
+            @click="mobileNavOpen = false"
+            >Itinerario</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'countdown' }"
+            href="#countdown"
+            @click="mobileNavOpen = false"
+            >Conteo Regresivo</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'vestimenta' }"
+            href="#vestimenta"
+            @click="mobileNavOpen = false"
+            >Dress Code</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'agenda' }"
+            href="#agenda"
+            @click="mobileNavOpen = false"
+            >Lugar</a
+          >
+          <a
+            class="top-navbar__link"
+            :class="{ 'is-active': activeSection === 'rsvp' }"
+            href="#rsvp"
+            @click="mobileNavOpen = false"
+            >RSVP</a
+          >
+        </div>
+      </nav>
+
+      <button
+        type="button"
+        class="music-toggle"
+        :class="{ 'is-visible': introComplete, 'is-muted': !playingMusic }"
+        @click="toggleMusic()"
+        :aria-pressed="playingMusic.toString()"
+        :aria-label="playingMusic ? 'Silenciar musica' : 'Activar musica'"
+        x-cloak
+      >
+        <svg
+          x-show="playingMusic"
+          viewBox="0 0 24 24"
+          role="presentation"
+          aria-hidden="true"
+        >
+          <path d="M5 14h3l5 4V6l-5 4H5Z"></path>
+          <path d="M16 9.5a4.5 4.5 0 0 1 0 5"></path>
+          <path d="M18.5 7a8 8 0 0 1 0 10"></path>
+        </svg>
+        <svg
+          x-show="!playingMusic"
+          viewBox="0 0 24 24"
+          role="presentation"
+          aria-hidden="true"
+        >
+          <path d="M5 14h3l5 4V6l-5 4H5Z"></path>
+          <path d="M17 9 21 15"></path>
+          <path d="M21 9 17 15"></path>
+        </svg>
+      </button>
+
+      <!-- Hero / apertura -->
+      <header class="hero" id="inicio" aria-labelledby="hero-title">
+        <div class="hero__media" aria-hidden="true">
+          <img
+            class="hero__background-image"
+            src="/portrail/hero-optimized.jpg"
+            alt=""
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero__overlay"></div>
+        <div class="hero__grain" aria-hidden="true"></div>
+
+        <section class="hero__layout">
+          <article
+            class="hero__content hero-envelope__letter hero-envelope__letter--minimal"
+            x-ref="heroContent"
+          >
+            <div class="hero__headline">
+              <p class="hero__kicker" x-text="content.hero.kicker">
+                Queremos contarte que
+              </p>
+              <h1 id="hero-title" x-text="content.hero.title">¡Nos casamos!</h1>
+            </div>
+            <div class="hero__details">
+              <div class="hero__divider" aria-hidden="true"></div>
+              <p class="hero__date" x-text="content.hero.date">
+                Viernes, 12 de Junio
+              </p>
+              <p class="hero__meta">
+                <template x-for="meta in content.hero.meta" :key="meta">
+                  <span x-text="meta"></span>
+                </template>
+              </p>
+              <p class="hero__copy" x-text="content.hero.copy">
+                Iniciamos un nuevo capítulo en nuestras vidas, y queremos que
+                seas parte de él
+              </p>
+            </div>
+          </article>
+        </section>
+        <a class="hero__scroll" href="#agenda">
+          <span x-text="content.hero.scrollHint"
+            >Explora la invitación a través del menú</span
+          >
+        </a>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="page-shell">
+        <!-- Seccion: nuestra historia -->
+        <section
+          class="section section--story"
+          id="historia"
+          aria-label="Milestone de nuestra historia"
+        >
+          <article
+            class="section-shell section-shell--wide story__shell"
+            data-animate="fade-up"
+          >
+            <div class="story-editorial">
+              <figure
+                class="story-editorial__media"
+                data-story-album
+                aria-label="Pasarela de fotos de nuestras memorias"
+              >
+                <div class="story-editorial__viewport">
+                  <template
+                    x-for="(photo, index) in storyShowcasePhotos"
+                    :key="photo.slideId"
+                  >
+                    <img
+                      class="story-editorial__slide"
+                      :class="{ 'is-active': index === 0 }"
+                      :src="photo.src"
+                      :alt="photo.alt"
+                      :loading="index <= 2 ? 'eager' : 'lazy'"
+                      decoding="async"
+                      :fetchpriority="index === 0 ? 'high' : 'auto'"
+                      data-story-slide
+                    />
+                  </template>
+                </div>
+              </figure>
+
+              <aside
+                class="story-milestone"
+                data-story-verse
+                aria-label="Versículo bíblico"
+              >
+                <span
+                  class="story-milestone__glow"
+                  aria-hidden="true"
+                  data-story-verse-glow
+                ></span>
+                <span
+                  class="story-milestone__frame"
+                  aria-hidden="true"
+                  data-story-verse-frame
+                ></span>
+                <span
+                  class="story-milestone__ornament story-milestone__ornament--top"
+                  aria-hidden="true"
+                  data-story-verse-ornament
+                ></span>
+                <span
+                  class="story-milestone__ornament story-milestone__ornament--bottom"
+                  aria-hidden="true"
+                  data-story-verse-ornament
+                ></span>
+
+                <div class="story-milestone__copy" data-story-verse-copy>
+                  <blockquote class="story-milestone__blockquote">
+                    <p class="story-milestone__quote" data-story-verse-quote>
+                      <span class="story-milestone__quote-mark" aria-hidden="true">“</span>
+                      <span class="story-milestone__verse-text" x-text="content.story.verse.text"
+                        >Nosotros amamos porque Él nos amó primero.</span
+                      >
+                      <span class="story-milestone__quote-mark" aria-hidden="true">”</span>
+                    </p>
+                    <cite
+                      class="story-milestone__citation"
+                      data-story-verse-cite
+                      x-text="content.story.verse.reference"
+                      >1 Juan 4:19</cite
+                    >
+                  </blockquote>
+                </div>
+              </aside>
+            </div>
+          </article>
+        </section>
+
+        <!-- Seccion: lugar y fecha -->
+        <section
+          class="section section--agenda"
+          id="agenda"
+          aria-labelledby="agenda-title"
+        >
+          <article
+            class="section-shell section-shell--wide"
+            data-animate="fade-up"
+          >
+            <header class="section-heading section-heading--center">
+              <p class="eyebrow" x-text="content.events.eyebrow">
+                Lugar y fecha
+              </p>
+              <h2 id="agenda-title" x-text="content.events.title">
+                Dónde y cuándo celebrar
+              </h2>
+              <p class="section-copy" x-text="content.events.description">
+                Una lectura clara y directa para que ubiques el lugar, la fecha
+                y el momento central de la celebración.
+              </p>
+            </header>
+
+            <ul class="event-grid" aria-label="Detalles del evento">
+              <template
+                x-for="event in content.events.list"
+                :key="`${event.venue}-${event.date}`"
+              >
+                <li class="event-canvas" data-animate="fade-up">
+                  <article class="event-card">
+                    <figure class="event-card__media">
+                      <img
+                        :src="event.image.src"
+                        :alt="event.image.alt"
+                        loading="lazy"
+                      />
+                    </figure>
+                    <header class="event-card__header">
+                      <p class="event-card__label" x-text="event.label"></p>
+                      <h3 x-text="event.venue"></h3>
+                    </header>
+
+                    <dl class="event-card__meta">
+                      <div>
+                        <dt>Fecha</dt>
+                        <dd x-text="event.date"></dd>
+                      </div>
+                      <div>
+                        <dt>Hora</dt>
+                        <dd x-text="event.time"></dd>
+                      </div>
+                    </dl>
+
+                    <address
+                      class="event-card__address"
+                      x-text="event.address"
+                    ></address>
+                    <template x-if="typeof event.note === 'string'">
+                      <p class="event-card__note event-card__note--plain" x-text="event.note"></p>
+                    </template>
+                    <template x-if="event.note && typeof event.note === 'object'">
+                      <div class="event-card__note event-card__note--directions">
+                        <p
+                          class="event-card__note-title"
+                          x-text="event.note.title"
+                        ></p>
+                        <p
+                          class="event-card__note-location"
+                          x-text="event.note.location"
+                        ></p>
+                        <div class="event-card__note-routes">
+                          <template
+                            x-for="route in event.note.routes"
+                            :key="route.summary"
+                          >
+                            <div class="event-card__note-route">
+                              <p
+                                class="event-card__note-route-summary"
+                                x-text="route.summary"
+                              ></p>
+                              <template x-if="route.items && route.items.length">
+                                <ul class="event-card__note-list">
+                                  <template x-for="item in route.items" :key="item">
+                                    <li x-text="item"></li>
+                                  </template>
+                                </ul>
+                              </template>
+                            </div>
+                          </template>
+                        </div>
+                      </div>
+                    </template>
+                    <a
+                      :href="event.mapsUrl"
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      x-text="event.mapsLabel"
+                      >Ver ubicación</a
+                    >
+                  </article>
+                </li>
+              </template>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Seccion: itinerario -->
+        <section
+          class="section section--timeline"
+          id="itinerario"
+          aria-labelledby="timeline-title"
+        >
+          <article
+            class="section-shell section-shell--wide"
+            data-animate="fade-up"
+          >
+            <header class="section-heading section-heading--center">
+              <p class="eyebrow" x-text="content.timeline.eyebrow">
+                Viernes 12 de junio · 2026
+              </p>
+              <h2 id="timeline-title" x-text="content.timeline.title">
+                Itinerario del día
+              </h2>
+              <p class="section-copy" x-text="content.timeline.description">
+                El recorrido del día esta pensado para vivirse con calma,
+                disfrutar cada encuentro y acompanarnos desde la llegada hasta
+                el cierre de la noche.
+              </p>
+            </header>
+            <div class="timeline-intro-divider" aria-hidden="true">
+              <span></span>
+              <i></i>
+              <span></span>
+            </div>
+
+            <ol class="timeline-list" :aria-label="content.timeline.ariaLabel">
+              <template
+                x-for="item in content.timeline.items"
+                :key="`${item.time}-${item.title}`"
+              >
+                <li class="timeline-item" data-animate="fade-up">
+                  <div class="timeline-item__node" aria-hidden="true">
+                    <svg
+                      x-show="item.icon === 'pin'"
+                      viewBox="0 0 24 24"
+                      role="presentation"
+                    >
+                      <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+                      <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" />
+                    </svg>
+                    <svg
+                      x-show="item.icon === 'rings'"
+                      viewBox="0 0 24 24"
+                      role="presentation"
+                    >
+                      <path d="M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+                      <path d="M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+                      <path d="M7 15v-11" />
+                      <path d="M17 15v-11" />
+                      <path d="M3 4h18" />
+                    </svg>
+                    <svg
+                      x-show="item.icon === 'camera'"
+                      viewBox="0 0 24 24"
+                      role="presentation"
+                    >
+                      <path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" />
+                      <path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+                    </svg>
+                    <svg
+                      x-show="item.icon === 'dinner'"
+                      viewBox="0 0 24 24"
+                      role="presentation"
+                    >
+                      <path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3" />
+                    </svg>
+                    <svg
+                      x-show="item.icon === 'hourglass'"
+                      viewBox="0 0 24 24"
+                      role="presentation"
+                    >
+                      <path d="M6.5 7h11" />
+                      <path d="M6.5 17h11" />
+                      <path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1" />
+                      <path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1" />
+                    </svg>
+                  </div>
+                  <p class="timeline-item__time" x-text="item.time"></p>
+                  <article class="timeline-item__body">
+                    <h3 x-text="item.title"></h3>
+                    <p x-text="item.text"></p>
+                  </article>
+                </li>
+              </template>
+            </ol>
+          </article>
+        </section>
+
+        <!-- Seccion: cuenta regresiva -->
+        <section
+          class="section section--countdown"
+          id="countdown"
+          aria-labelledby="countdown-title"
+        >
+          <article
+            class="section-shell section-shell--wide countdown__shell"
+            data-animate="fade-up"
+          >
+            <header class="section-heading section-heading--center">
+              <p class="eyebrow" x-text="content.countdown.eyebrow">
+                Cuenta regresiva
+              </p>
+              <h2 id="countdown-title" class="title-mix title-mix--countdown">
+                <span
+                  class="title-mix__primary"
+                  x-text="content.countdown.titlePrimary"
+                  >La cuenta regresiva</span
+                >
+                <span
+                  class="title-mix__accent"
+                  x-text="content.countdown.titleAccent"
+                  >Ya comenzó!</span
+                >
+              </h2>
+              <p class="section-copy" x-text="content.countdown.subtitle">
+                Cada segundo nos acerca al momento de decir sí para siempre.
+              </p>
+            </header>
+
+            <ul class="countdown-grid" aria-label="Cuenta regresiva">
+              <li>
+                <article>
+                  <span x-text="countdown.days">00</span>
+                  <small>Días</small>
+                </article>
+              </li>
+              <li>
+                <article>
+                  <span x-text="countdown.hours">00</span>
+                  <small>Horas</small>
+                </article>
+              </li>
+              <li>
+                <article>
+                  <span x-text="countdown.minutes">00</span>
+                  <small>Minutos</small>
+                </article>
+              </li>
+              <li>
+                <article>
+                  <span x-text="countdown.seconds">00</span>
+                  <small>Segundos</small>
+                </article>
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Seccion: dress code -->
+        <section
+            class="section section--dress"
+            id="vestimenta"
+            aria-labelledby="dress-code-title"
+            >
+            <article
+                class="section-shell section-shell--wide"
+                data-animate="fade-up"
+            >
+            <header class="section-heading section-heading--center">
+              <p class="eyebrow" x-text="content.dressCode.eyebrow">
+                Dress code
+              </p>
+              <h2 id="dress-code-title" x-text="content.dressCode.title">
+                Vestimenta
+              </h2>
+              <p class="section-copy" x-text="content.dressCode.description">
+                Nos encantaría verte en una propuesta formal y sofisticada.
+                Tonos sobrios, cortes limpios y texturas elegantes serán
+                perfectos para la atmosfera de la celebración.
+              </p>
+            </header>
+
+            <div class="double-card-grid">
+              <section
+                class="info-card info-card--dress"
+                aria-labelledby="dress-code-card-title"
+              >
+                <p class="section-tag" x-text="content.dressCode.sectionTag">
+                  Código de vestimenta
+                </p>
+                <div class="dress-code-layout">
+                  <figure
+                    class="dress-code-visual"
+                    aria-label="Paleta de colores sugerida"
+                  >
+                    <img
+                      :src="content.dressCode.visual.src"
+                      :alt="content.dressCode.visual.alt"
+                      loading="lazy"
+                    />
+                  </figure>
+
+                  <div class="dress-code-content">
+                    <h3
+                      id="dress-code-card-title"
+                      x-text="content.dressCode.cardTitle"
+                    >
+                      Una presencia elegante y sobria
+                    </h3>
+                    <p
+                      class="section-tag"
+                      x-text="content.dressCode.reservedColors"
+                    >
+                      Colores reservados: Blanco, Beige, Café.
+                    </p>
+                    <ul class="info-list">
+                      <template
+                        x-for="item in content.dressCode.items"
+                        :key="item"
+                      >
+                        <li x-text="item"></li>
+                      </template>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </article>
+        </section>
+
+        <!-- Seccion: galeria -->
+        <section
+          class="section section--gallery"
+          id="galeria"
+          aria-labelledby="gallery-title"
+        >
+          <article
+            class="section-shell section-shell--wide"
+            data-animate="fade-up"
+          >
+            <header class="section-heading section-heading--center">
+              <p class="eyebrow" x-text="content.gallerySection.eyebrow">
+                Momentos
+              </p>
+              <h2 id="gallery-title" x-text="content.gallerySection.title">
+                Nuestra galeria
+              </h2>
+            </header>
+            <div class="gallery-editorial">
+              <template
+                x-for="item in content.gallerySection.items"
+                :key="item.src"
+              >
+                <figure :class="item.className" data-animate="fade-up">
+                  <img :src="item.src" :alt="item.alt" loading="lazy" />
+                </figure>
+              </template>
+            </div>
+          </article>
+        </section>
+
+        <!-- Seccion: RSVP -->
+        <section
+          class="section section--rsvp"
+          id="rsvp"
+          aria-labelledby="rsvp-title"
+        >
+          <article
+            class="section-shell section-shell--wide"
+            data-animate="fade-up"
+          >
+            <header class="section-heading section-heading--center">
+              <p class="eyebrow" x-text="content.rsvp.eyebrow">RSVP</p>
+              <h2 id="rsvp-title" x-text="content.rsvp.title">
+                Confírmanos tu asistencia
+              </h2>
+              <p class="section-copy" x-text="content.rsvp.subtitle">
+                Queremos recibirte como se merece, por eso te pedimos completar
+                tu confirmación y preferencias.
+              </p>
+            </header>
+
+            <form class="rsvp-form" @submit.prevent="submitRsvp()">
+              <label>
+                <span x-text="content.rsvp.nameLabel">Nombre y Apellido</span>
+                <input
+                  type="text"
+                  x-model="form.name"
+                  :placeholder="content.rsvp.namePlaceholder"
+                  autocomplete="name"
+                />
+              </label>
+
+              <fieldset class="rsvp-form__attendance">
+                <legend x-text="content.rsvp.attendanceLegend">
+                  Podrás acompanarños?
+                </legend>
+                <div class="toggle-group">
+                  <button
+                    type="button"
+                    class="toggle-pill"
+                    :class="{ 'is-active': form.attending === 'yes' }"
+                    @click="selectAttendance('yes')"
+                    x-text="content.rsvp.attendingYesLabel"
+                  >
+                    Si, con gusto.
+                  </button>
+                  <button
+                    type="button"
+                    class="toggle-pill"
+                    :class="{ 'is-active': form.attending === 'no' }"
+                    @click="selectAttendance('no')"
+                    x-text="content.rsvp.attendingNoLabel"
+                  >
+                    No podre asistir.
+                  </button>
+                </div>
+              </fieldset>
+
+              <div
+                x-show="form.attending === 'yes'"
+                x-transition.opacity.duration.300ms
+                class="rsvp-form__conditional"
+              >
+                <label>
+                  <span x-text="content.rsvp.foodLabel">Plato principal</span>
+                  <select x-model="form.food">
+                    <option value="" x-text="content.rsvp.foodPlaceholder">
+                      Selecciona una opción
+                    </option>
+                    <template
+                      x-for="option in content.rsvp.foodOptions"
+                      :key="option.value"
+                    >
+                      <option
+                        :value="option.value"
+                        x-text="option.label"
+                      ></option>
+                    </template>
+                  </select>
+                </label>
+
+                <label>
+                  <span x-text="content.rsvp.drinkPrimaryLabel">Bebida 1</span>
+                  <select x-model="form.drinkPrimary">
+                    <option value="" x-text="content.rsvp.drinkPlaceholder">
+                      Selecciona una opción
+                    </option>
+                    <template
+                      x-for="option in content.rsvp.drinkPrimaryOptions"
+                      :key="option.value"
+                    >
+                      <option
+                        :value="option.value"
+                        x-text="option.label"
+                      ></option>
+                    </template>
+                  </select>
+                </label>
+
+                <label>
+                  <span x-text="content.rsvp.drinkSecondaryLabel"
+                    >Bebida 2</span
+                  >
+                  <select x-model="form.drinkSecondary">
+                    <option value="" x-text="content.rsvp.drinkPlaceholder">
+                      Selecciona una opcion
+                    </option>
+                    <template
+                      x-for="option in content.rsvp.drinkSecondaryOptions"
+                      :key="option.value"
+                    >
+                      <option
+                        :value="option.value"
+                        x-text="option.label"
+                      ></option>
+                    </template>
+                  </select>
+                </label>
+              </div>
+
+              <p
+                class="rsvp-form__message"
+                x-show="form.attending === 'no'"
+                x-transition.opacity.duration.300ms
+                x-text="content.rsvp.declineMessage"
+              >
+                Gracias por avisarnos. Aunque te vamos a extranar, valoramos
+                mucho que nos lo confirmes con tiempo.
+              </p>
+
+              <label>
+                <span x-text="content.rsvp.notesLabel"
+                  >Restricciones alimentarias o mensaje</span
+                >
+                <textarea
+                  x-model="form.notes"
+                  rows="4"
+                  :placeholder="content.rsvp.notesPlaceholder"
+                ></textarea>
+              </label>
+
+              <div class="rsvp-form__footer">
+                <button
+                  type="submit"
+                  class="button button--primary"
+                  :disabled="submitState === 'loading'"
+                >
+                  <span
+                    x-text="submitState === 'loading' ? content.rsvp.loadingLabel : content.rsvp.submitLabel"
+                  >
+                    Confirmar asistencia
+                  </span>
+                </button>
+                <p
+                  class="form-status"
+                  :class="'is-' + submitState"
+                  x-text="submitMessage"
+                >
+                  Aquí aparecera el estado del envío del formulario.
+                </p>
+              </div>
+            </form>
+          </article>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="site-footer__inner">
+          <p class="site-footer__eyebrow" x-text="content.footer.eyebrow">
+            Viernes, 12 de junio de 2026
+          </p>
+          <p class="site-footer__names" x-text="content.footer.names">
+            Jesu & Fer
+          </p>
+          <div class="site-footer__divider" aria-hidden="true"></div>
+          <p class="site-footer__meta" x-text="content.footer.meta">
+            Hecho con amor · Gracias por acompanarnos
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Bootstrap de la aplicacion -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
